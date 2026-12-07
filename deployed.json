@@ -1,0 +1,13 @@
+{
+  "cluster": "devnet",
+  "dispenserProgramId": "DTV1h8T9dDGzcEzsa4mbVxa45C3H2U3Fmwxc1S9nHbQa",
+  "dusdcMint": "5wmRLiK7uJ5i7pDoEzBvj8J9xq9d4fd2MWnufbFqAbm",
+  "configPda": "H5j9sQkDSwiea6MqYK1ApLD6R2h6YG94ggNK9QRvfhS4",
+  "admin": "9vJkRsFpfVvaw2oEXJsaz2KPMhfFA4MZb9KpSb2VvtAf",
+  "deploySignature": "2WEbD8xMNAyEaj2LptamqEeq9soMdb2SjBfcffjuV1PeJeCsEkQm7fL59ZCYS47rFZRhbPmxz6JFsvrLixyfM3cE",
+  "initSignature": "REi8e1oYWdYEa1w2Bh5Q6sSDZF54SU6a55bD11bZYPbcQaNeC5uz6L54Zf43Tjftigz5BWBbuuHtyrx2Y66Enc9",
+  "adminMintSignature": "2UA5W8Zuzr6Cxr4Let2SEDNsJVj4nstD5J7ip4TR8hmsffgUK329NuF7RQzv5hpAFNaok265BZG1QJ9twLyERsb2",
+  "adminAta": "8tVezSwU6MfXSdBsbdyEg4sw7mo7iTvK3kHz6objg7Pw",
+  "sbpfArch": "v3",
+  "build": "cargo build-sbf --tools-version v1.54 --arch v3 (devnet has SIMD-0500 active: v0/v1/v2 deploys rejected)"
+}

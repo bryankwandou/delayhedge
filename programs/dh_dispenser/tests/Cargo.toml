@@ -1,0 +1,16 @@
+[package]
+name = "tests"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89.0"
+
+[dev-dependencies]
+anchor-lang = "1.2.0"
+anchor-spl = { version = "1.2.0", features = ["token", "associated_token"] }
+dh_dispenser = { path = "../programs/dh_dispenser", features = ["no-entrypoint"] }
+litesvm = "0.16.0"
+solana-keypair = "3.1.2"
+solana-signer = "3"
+solana-message = "4"
+solana-transaction = "4"
+solana-account = "4"

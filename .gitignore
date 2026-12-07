@@ -1,0 +1,8 @@
+.secrets/
+node_modules/
+dist/
+_ref/
+target/
+*.log
+.env*
+docs/

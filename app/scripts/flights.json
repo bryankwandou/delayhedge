@@ -1,0 +1,12 @@
+[
+{"flight":"KL641","date":"20261207","origin":"AMS","dest":"JFK","scheduledArrivalUtc":"2026-12-07T20:00:00Z","source":"https://us.trip.com/flights/status-kl641","adsbdbAgrees":true},
+{"flight":"B6623","date":"20261207","origin":"JFK","dest":"LAX","scheduledArrivalUtc":"2026-12-07T20:20:00Z","source":"https://us.trip.com/flights/status-b6623","adsbdbAgrees":true},
+{"flight":"DL400","date":"20261207","origin":"SFO","dest":"BOS","scheduledArrivalUtc":"2026-12-07T20:34:00Z","source":"https://us.trip.com/flights/status-dl400","adsbdbAgrees":false},
+{"flight":"BA115","date":"20261207","origin":"LHR","dest":"JFK","scheduledArrivalUtc":"2026-12-07T22:20:00Z","source":"https://us.trip.com/flights/status-ba115","adsbdbAgrees":true},
+{"flight":"KL642","date":"20261207","origin":"JFK","dest":"AMS","scheduledArrivalUtc":"2026-12-08T05:00:00Z","source":"https://us.trip.com/flights/status-kl642","adsbdbAgrees":true},
+{"flight":"BA286","date":"20261207","origin":"SFO","dest":"LHR","scheduledArrivalUtc":"2026-12-08T15:10:00Z","source":"https://us.trip.com/flights/status-ba286","adsbdbAgrees":true},
+{"flight":"KL641","date":"20261208","origin":"AMS","dest":"JFK","scheduledArrivalUtc":"2026-12-08T20:00:00Z","source":"https://us.trip.com/flights/status-kl641","adsbdbAgrees":true},
+{"flight":"DL400","date":"20261208","origin":"SFO","dest":"BOS","scheduledArrivalUtc":"2026-12-08T20:34:00Z","source":"https://us.trip.com/flights/status-dl400","adsbdbAgrees":false},
+{"flight":"BA115","date":"20261208","origin":"LHR","dest":"JFK","scheduledArrivalUtc":"2026-12-08T22:20:00Z","source":"https://us.trip.com/flights/status-ba115","adsbdbAgrees":true},
+{"flight":"UA1205","date":"20261208","origin":"SFO","dest":"FLL","scheduledArrivalUtc":"2026-12-09T00:53:00Z","source":"https://us.trip.com/flights/status-ua1205","adsbdbAgrees":false}
+]
