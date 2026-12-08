@@ -20,7 +20,7 @@ const CHROME = "C:/Users/arche/AppData/Local/ms-playwright/chromium-1248/chrome-
 const kp = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(path.join(ROOT, process.env.DEMO_KEY || ".secrets/demo-wallet.json"), "utf8"))));
 const now = () => Date.now() / 1000;
 // Market opened on camera: a real upcoming flight (schedule from the trip.com flight-status table).
-const CREATE = JSON.parse(process.env.CREATE || '{"flight":"BA115","date":"2026-12-09","from":"LHR","to":"JFK","arrival":"2026-12-09T17:20"}');
+const CREATE = JSON.parse(process.env.CREATE || '{"flight":"KL641","date":"2026-12-10","from":"AMS","to":"JFK","arrival":"2026-12-10T15:00"}');
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(FR, { recursive: true });
@@ -275,8 +275,10 @@ function injectCursor() {
 
   // 3. Connect the wallet and claim 250 dUSDC from the dispenser program
   await scene("03-wallet", async () => {
-    await click(page.locator("button.wallet-adapter-button").first());
-    await click(page.locator(".wallet-adapter-modal-list li", { hasText: "Devnet Demo Wallet" }).first(), 700);
+    await click(page.locator("button.wallet-btn").first());
+    await click(page.locator(".wm-row", { hasText: "Devnet Demo Wallet" }).first(), 700);
+    await page.waitForTimeout(1600);
+    if (await page.locator(".wm-overlay").count()) await page.locator(".wm-x").click().catch(() => {});
     if (process.env.DRY) {
       await page.locator(".bal").first().waitFor({ timeout: 30000 });
       const f = frames[frames.length - 1];
@@ -390,8 +392,13 @@ function injectCursor() {
     await page.waitForTimeout(1500);
     const curve = page.locator(".why svg").first();
     if (await curve.count()) await hover(curve, 1000);
-    await page.waitForTimeout(2500);
-    await scrollTo((await page.evaluate(() => window.scrollY)) + 380, 2200);
+    await page.waitForTimeout(1800);
+    const map = page.locator(".routes .lm");
+    if (await map.count()) {
+      await scrollToEl(page.locator(".routes"), 40, 1500);
+      await page.waitForTimeout(1200);
+      await hover(map, 1200);
+    } else await scrollTo((await page.evaluate(() => window.scrollY)) + 380, 2200);
   });
 
   // 11. Four languages
@@ -400,13 +407,12 @@ function injectCursor() {
     await page.waitForTimeout(1500);
   });
   await scene("11-langs", async () => {
-    const sel = page.locator(".lang select");
-    await hover(sel, 700);
-    for (const l of ["id", "es", "zh", "en"]) {
-      await page.mouse.down();
-      await page.mouse.up();
-      await sel.selectOption(l);
-      await page.waitForTimeout(l === "en" ? 400 : 1050);
+    for (const [q, wait] of [["Indonesia", 1000], ["Español", 1000], ["中文", 1000], ["English", 400]]) {
+      await click(page.locator(".lp-btn"), 350);
+      await page.locator(".lp-head input").fill(q);
+      await page.waitForTimeout(250);
+      await click(page.locator(".lp-item").first(), 250);
+      await page.waitForTimeout(wait);
     }
   });
 
