@@ -1,3 +1,4 @@
+import { LAND_PATH } from "./land";
 // Motion sections adapted from studio.motionsites.ai references (each one re-made for flight markets, nothing copied):
 //   RouteMap      <- "Bird Migration"          (paths drawn between places, movers travelling along them)
 //   HedgeBuilder  <- "Car Configurator" + "Sneaker Colourway Selector" + "Smoothie Slider" (live configurator, tint follows the choice)
@@ -85,6 +86,7 @@ export function RouteMap({ markets }: { markets: FlightMarket[] }) {
               <circle key={i} cx={x} cy={y} r={1.1} />
             ))}
           </g>
+          <path className="rm-land" d={LAND_PATH} />
           {routes.map((r, i) => {
             const [x1, y1] = proj(AIRPORTS[r.a]);
             const [x2, y2] = proj(AIRPORTS[r.b]);

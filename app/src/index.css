@@ -722,3 +722,7 @@ input::placeholder, textarea::placeholder { color: var(--placeholder); }
   .pass-route strong { font-size: 44px; }
   .builder, .routes, .tour, .shelf { padding-top: 64px; }
 }
+
+/* route map: real coastlines (Natural Earth) */
+.rm-land { fill: rgba(148, 170, 210, 0.13); stroke: rgba(170, 190, 225, 0.38); stroke-width: 0.8; stroke-linejoin: round; }
+[data-theme="light"] .rm-land { fill: rgba(30, 50, 90, 0.10); stroke: rgba(30, 50, 90, 0.35); }
