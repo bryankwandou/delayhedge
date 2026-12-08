@@ -1,5 +1,5 @@
 """Technical walkthrough video: architecture, pm-AMM integration, on-chain programs, live data.
-Scenes = deck slides + live-site captures, edge-tts voice-over, ducked music bed. Output: out/delayhedge-technical.mp4"""
+Scenes = deck slides + live-site captures, edge-tts voice-over, burned-in captions, ducked music bed, whoosh/chime SFX. Output: out/delayhedge-technical.mp4"""
 import asyncio, json, os, subprocess
 import edge_tts
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,9 +38,58 @@ async def main():
     cat = os.path.join(HERE, "tech", "cat.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", cat], check=True)
     total = dur(cat)
+    # ---- captions: each scene's script split into sentences, timed by length across its voice-over
+    import re
+    def ts(t):
+        h, m = int(t // 3600), int(t % 3600 // 60)
+        return f"{h:02}:{m:02}:{t % 60:06.3f}".replace(".", ",")
+    srt, k, t0, starts = [], 1, 0.0, []
+    for (img, text), vo, part in zip(SCENES, vos, parts):
+        starts.append(t0)
+        vod = dur(vo)
+        sents = [x.strip() for x in re.split(r"(?<=[.:;])\s+", text) if x.strip()]
+        # long sentences become two caption lines at a comma
+        chunks = []
+        for x in sents:
+            if len(x) > 110 and "," in x:
+                i = x.rfind(",", 0, len(x) // 2 + 20) + 1 or len(x) // 2
+                chunks += [x[:i].strip(), x[i:].strip()]
+            else:
+                chunks.append(x)
+        total_chars = sum(len(c) for c in chunks)
+        t = t0 + 0.3
+        for c in chunks:
+            d = vod * len(c) / total_chars
+            srt.append(f"{k}\n{ts(t)} --> {ts(t + d - 0.05)}\n{c}\n")
+            k += 1; t += d
+        t0 += dur(part)
+    open(os.path.join(HERE, "tech", "captions.srt"), "w", encoding="utf-8").write("\n".join(srt))
+    # ---- sound: music ducked under the voice, a whoosh on every scene change, a chime on the last card
+    SFX = os.path.expanduser("~/.claude/skills/video-effects/public/sfx")
+    sfx_in, sfx_f = [], []
+    for i, st in enumerate(starts[1:], start=1):
+        sfx_in += ["-i", f"{SFX}/whoosh.mp3"]
+        ms = int(max(st - 0.25, 0) * 1000)
+        sfx_f.append(f"[{i + 1}:a]aresample=48000,volume=0.32,adelay={ms}|{ms},apad[w{i}]")
+    n_sfx = len(starts) - 1
+    sfx_in += ["-i", f"{SFX}/chime.mp3"]
+    cms = int((starts[-1] + dur(vos[-1]) + 0.2) * 1000)
+    sfx_f.append(f"[{n_sfx + 2}:a]aresample=48000,volume=0.25,adelay={cms}|{cms},apad[ch]")
+    mix = "".join(f"[w{i}]" for i in range(1, n_sfx + 1)) + "[ch]"
+    style = ("FontName=Segoe UI Semibold,FontSize=11,PrimaryColour=&H00FFFFFF,OutlineColour=&H1A101828,"
+             "BackColour=&H1A101828,BorderStyle=3,Outline=6,Shadow=0,MarginV=44,Alignment=2")
     final = os.path.join(HERE, "out", "delayhedge-technical.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", cat, "-stream_loop", "-1", "-i", MUSIC,
-        "-filter_complex", f"[1:a]atrim=0:{total:.2f},volume=0.12,afade=t=out:st={total-2:.2f}:d=2[m];[0:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5[a]",
-        "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", final], check=True)
+    filt = ";".join([
+        "[0:a]aresample=48000,asplit=2[vo][key]",
+        f"[1:a]aresample=48000,atrim=0:{total:.2f},volume=0.30,afade=t=in:st=0:d=1.2,afade=t=out:st={total-3:.2f}:d=3[mus]",
+        "[mus][key]sidechaincompress=threshold=0.02:ratio=9:attack=15:release=450:makeup=1[duck]",
+        *sfx_f,
+        f"[vo][duck]{mix}amix=inputs={n_sfx + 3}:normalize=0:duration=first,atrim=0:{total:.2f},loudnorm=I=-16:TP=-1.5:LRA=11[aout]",
+        f"[0:v]subtitles=captions.srt:force_style='{style}'[vout]",
+    ])
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", cat, "-stream_loop", "-1", "-i", MUSIC, *sfx_in,
+        "-filter_complex", filt, "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", f"{total:.2f}", final],
+        check=True, cwd=os.path.join(HERE, "tech"))
     print(final, round(dur(final), 1))
 asyncio.run(main())
