@@ -654,7 +654,6 @@ input::placeholder, textarea::placeholder { color: var(--placeholder); }
 /* Bird Migration: routes drawn between airports, planes travelling them */
 .routes { padding-top: 96px; }
 .routes-map { border: 1px solid var(--line-2); border-radius: var(--r-l); overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(255, 181, 71, 0.05), transparent 70%), var(--panel); box-shadow: var(--card-shadow); }
-.routes-map svg { display: block; width: 100%; height: auto; }
 .rm-dots circle { fill: var(--line-2); opacity: 0.6; }
 .rm-arc { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.55; }
 .routes-map.in .rm-arc { animation: arc-draw 1.6s var(--ease-out) forwards; }
@@ -728,3 +727,11 @@ input::placeholder, textarea::placeholder { color: var(--placeholder); }
 [data-theme="light"] .rm-land { fill: rgba(30, 50, 90, 0.10); stroke: rgba(30, 50, 90, 0.35); }
 
 .pass-live { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 13px; color: #3a2e1c; border-top: 1px dashed rgba(15, 26, 46, 0.2); padding-top: 12px; }
+
+/* live map (Leaflet) */
+.lm { height: 460px; width: 100%; border-radius: 16px; overflow: hidden; background: #0b1220; }
+.lm .leaflet-tooltip.lm-ap { background: transparent; border: 0; box-shadow: none; color: #ffd28a; font: 700 12px var(--mono); text-shadow: 0 1px 3px #000; }
+.lm .leaflet-tooltip.lm-ap::before { display: none; }
+[data-theme="light"] .lm .leaflet-tooltip.lm-ap { color: #8a4b00; text-shadow: 0 1px 2px #fff; }
+.lm-plane span { display: block; font-size: 22px; line-height: 24px; color: #ffb547; text-shadow: 0 0 6px rgba(0,0,0,.7); }
+@media (max-width: 640px) { .lm { height: 340px; } }

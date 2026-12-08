@@ -1,10 +1,10 @@
-import { LAND_PATH } from "./land";
 // Motion sections adapted from studio.motionsites.ai references (each one re-made for flight markets, nothing copied):
 //   RouteMap      <- "Bird Migration"          (paths drawn between places, movers travelling along them)
 //   HedgeBuilder  <- "Car Configurator" + "Sneaker Colourway Selector" + "Smoothie Slider" (live configurator, tint follows the choice)
 //   SettledShelf  <- "Star Atlas Shelf"        (a shelf of objects you turn to read the back)
 //   Tour          <- "Villa Tour" / "Cabin Tour" (scroll-driven walk through rooms, one stage at a time)
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+const LiveMap = lazy(() => import("./LiveMap"));
 import { PublicKey } from "@solana/web3.js";
 import { useI18n } from "./i18n";
 import { FlapText, Tilt } from "./ui";
@@ -43,12 +43,6 @@ const AIRPORTS: Record<string, [number, number]> = {
   FLL: [-80.15, 26.07], LAX: [-118.41, 33.94], EWR: [-74.17, 40.69], ORD: [-87.9, 41.98], ATL: [-84.43, 33.64],
   CDG: [2.55, 49.0], FRA: [8.56, 50.04], DXB: [55.36, 25.25], SIN: [103.99, 1.36], CGK: [106.65, -6.13], HND: [139.78, 35.55],
 };
-// labels drawn under the dot where two airports sit close together
-const BELOW = new Set(["JFK", "LAX", "LHR", "EWR"]);
-const W = 1000;
-const H = 440;
-// equirectangular window over the North Atlantic and the US, where our markets fly
-const proj = ([lon, lat]: [number, number]) => [((lon + 135) / 160) * W, ((62 - lat) / 44) * H] as const;
 
 export function RouteMap({ markets }: { markets: FlightMarket[] }) {
   const { t } = useI18n();
@@ -66,11 +60,6 @@ export function RouteMap({ markets }: { markets: FlightMarket[] }) {
     return [...seen.values()];
   }, [markets]);
   const airports = useMemo(() => [...new Set(routes.flatMap((r) => [r.a, r.b]))], [routes]);
-  const dots = useMemo(() => {
-    const out: [number, number][] = [];
-    for (let x = 12; x < W; x += 24) for (let y = 12; y < H; y += 24) out.push([x, y]);
-    return out;
-  }, []);
   if (!routes.length) return null;
   return (
     <section className="routes" aria-labelledby="routes-h">
@@ -80,45 +69,9 @@ export function RouteMap({ markets }: { markets: FlightMarket[] }) {
         <p className="demo-sub">{t.routes.sub}</p>
       </header>
       <div className="routes-map" data-reveal>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={routes.map((r) => `${r.a} to ${r.b}`).join(", ")}>
-          <g className="rm-dots">
-            {dots.map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r={1.1} />
-            ))}
-          </g>
-          <path className="rm-land" d={LAND_PATH} />
-          {routes.map((r, i) => {
-            const [x1, y1] = proj(AIRPORTS[r.a]);
-            const [x2, y2] = proj(AIRPORTS[r.b]);
-            const mx = (x1 + x2) / 2;
-            const my = Math.min(y1, y2) - Math.abs(x2 - x1) * 0.22 - 20;
-            const d = `M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
-            return (
-              <g key={`${r.a}${r.b}`} className={r.open ? "rm-route open" : "rm-route"}>
-                <path d={d} className="rm-arc" style={{ animationDelay: `${i * 160}ms` } as CSSProperties} pathLength={1} />
-                {r.open && (
-                  <g className="rm-plane">
-                    <path d="M-10 -1 L8 -5 L6 -8 L0 -7 L-5 -11 L-7 -10 L-4 -6 L-9 -5 L-11 -6.5 L-12.5 -6 L-10 -2 Z" transform="translate(0 4)" />
-                    <animateMotion dur={`${7 + (i % 3)}s`} repeatCount="indefinite" rotate="auto" begin={`${(i * 0.7).toFixed(1)}s`} path={d} />
-                  </g>
-                )}
-                <title>{`${r.flights.join(", ")} · ${r.open ? t.routes.open : t.routes.settled}`}</title>
-              </g>
-            );
-          })}
-          {airports.map((code) => {
-            const [x, y] = proj(AIRPORTS[code]);
-            return (
-              <g key={code} className="rm-ap" transform={`translate(${x.toFixed(1)},${y.toFixed(1)})`}>
-                <circle r={9} className="rm-pulse" />
-                <circle r={4.5} />
-                <text y={BELOW.has(code) ? 24 : -14} textAnchor="middle">
-                  {code}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+        <Suspense fallback={<div className="lm" />}>
+          <LiveMap routes={routes} airports={airports} coords={AIRPORTS} label={routes.map((r) => `${r.a} to ${r.b}`).join(", ")} />
+        </Suspense>
       </div>
     </section>
   );

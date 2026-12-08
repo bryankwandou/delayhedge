@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     const a = live?.ac?.[0];
     if (a) {
       const ground = a.alt_baro === "ground";
-      out.live = { lat: a.lat, lon: a.lon, altitudeM: ground ? 0 : Math.round((a.alt_baro ?? a.alt_geom ?? 0) / 3.281), speedMs: a.gs != null ? a.gs / 1.944 : null, onGround: ground, aircraft: a.t || null, reg: a.r || null };
+      out.live = { lat: a.lat, lon: a.lon, track: a.track ?? null, altitudeM: ground ? 0 : Math.round((a.alt_baro ?? a.alt_geom ?? 0) / 3.281), speedMs: a.gs != null ? a.gs / 1.944 : null, onGround: ground, aircraft: a.t || null, reg: a.r || null };
     }
     const fr = route?.response?.flightroute;
     if (fr) out.route = { airline: fr.airline?.name, from: fr.origin?.iata_code, to: fr.destination?.iata_code };

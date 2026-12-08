@@ -61,7 +61,7 @@ A $20 hedge only makes sense if fees are tiny. Solana transactions cost a fracti
 
 ## Live flight data
 
-`/api/flight?f=BA286` returns the airline and route (adsbdb) and, while the aircraft is transmitting, its live altitude, speed, position and type from open ADS-B data (adsb.lol). No API key. The boarding pass shows it and refreshes every minute.
+`/api/flight?f=BA286` returns the airline and route (adsbdb) and, while the aircraft is transmitting, its live altitude, speed, position and type from open ADS-B data (adsb.lol). No API key. The boarding pass shows it and refreshes every minute. The route map is a real zoomable map (Leaflet + Esri Canvas tiles, no key) that draws every market's route and plots live aircraft for open markets.
 
 ## What was built during the hackathon
 
