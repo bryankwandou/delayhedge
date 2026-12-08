@@ -15,3 +15,7 @@ export const DUSDC_MINT = new PublicKey(deployed.dusdcMint);
 export const DISPENSER_PROGRAM_ID = new PublicKey(deployed.dispenserProgramId);
 export const DEFAULT_THRESHOLD_MIN = 120;
 export const ATTEST_PROGRAM_ID = new PublicKey(deployed.attestProgramId);
+
+// Serverless routes (/api/*) live on Vercel; the static GitHub Pages copy calls them there.
+export const API_BASE: string =
+  typeof window !== "undefined" && /github\.io$/.test(window.location.host) ? "https://delayhedge.vercel.app" : "";

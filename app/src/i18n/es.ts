@@ -233,7 +233,7 @@ const es: Dict = {
   demo: {
     kicker: "Recorrido",
     title: "Mira una cobertura real de principio a fin.",
-    sub: "Menos de dos minutos grabados en la devnet de Solana: recibe dólares de prueba, compra una cobertura en el pm-AMM, abre un mercado para un vuelo real y lee la prueba en la cadena de uno ya liquidado.",
+    sub: "Unos dos minutos grabados en la devnet de Solana: recibe dólares de prueba, compra una cobertura en el pm-AMM, abre un mercado para un vuelo real y lee la prueba en la cadena de uno ya liquidado.",
     note: "Todas las transacciones de esta grabación son reales y se pueden verificar en el explorador de devnet.",
   },
   connect: {

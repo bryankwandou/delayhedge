@@ -4,6 +4,8 @@ const AIRLINE = { BA: "BAW", KL: "KLM", DL: "DAL", UA: "UAL", B6: "JBU", AA: "AA
 const ICAO = { AMS: "EHAM", JFK: "KJFK", LHR: "EGLL", SFO: "KSFO", BOS: "KBOS", FLL: "KFLL", LAX: "KLAX", EWR: "KEWR", ORD: "KORD", ATL: "KATL", CDG: "LFPG", FRA: "EDDF", DXB: "OMDB", SIN: "WSSS", CGK: "WIII", HND: "RJTT" };
 
 export default async function handler(req, res) {
+  // the static GitHub Pages copy of the app calls this route cross-origin
+  res.setHeader("access-control-allow-origin", "*");
   const f = String(req.query.f || "").toUpperCase().replace(/\s/g, "");
   const dest = String(req.query.dest || "").toUpperCase();
   const m = f.match(/^([A-Z0-9]{2})(\d{1,4})$/);

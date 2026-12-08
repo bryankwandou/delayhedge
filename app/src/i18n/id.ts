@@ -233,7 +233,7 @@ const id: Dict = {
   demo: {
     kicker: "Walkthrough",
     title: "Lihat satu hedge dari awal sampai selesai.",
-    sub: "Kurang dari dua menit, direkam di Solana devnet: ambil dolar uji, beli hedge di pm-AMM, buka pasar untuk penerbangan sungguhan, lalu baca bukti on-chain dari pasar yang sudah selesai.",
+    sub: "Sekitar dua menit, direkam di Solana devnet: ambil dolar uji, beli hedge di pm-AMM, buka pasar untuk penerbangan sungguhan, lalu baca bukti on-chain dari pasar yang sudah selesai.",
     note: "Semua transaksi dalam rekaman ini nyata dan bisa dicek di explorer devnet.",
   },
   connect: {

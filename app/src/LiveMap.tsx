@@ -2,6 +2,7 @@
 // every market on the board and live aircraft positions from /api/flight (open ADS-B, adsb.lol).
 import { useEffect, useRef } from "react";
 import L from "leaflet";
+import { API_BASE } from "./config";
 import "leaflet/dist/leaflet.css";
 
 export type MapRoute = { a: string; b: string; open: boolean; flights: string[] };
@@ -75,7 +76,7 @@ export default function LiveMap({ routes, airports, coords, label }: { routes: M
     const load = async () => {
       const got = await Promise.all(
         flights.map((f) =>
-          fetch(`/api/flight?f=${encodeURIComponent(f)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          fetch(`${API_BASE}/api/flight?f=${encodeURIComponent(f)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
         ),
       );
       if (off || !planes.current) return;

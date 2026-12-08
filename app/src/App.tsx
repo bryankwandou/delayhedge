@@ -18,7 +18,7 @@ import {
   type Position,
 } from "./pmamm";
 import { encodeName, evidenceLinks, isValidFlight, lookupRoute, normalizeFlight } from "./flight";
-import { DEFAULT_THRESHOLD_MIN, PM_AMM_PROGRAM_ID } from "./config";
+import { API_BASE, DEFAULT_THRESHOLD_MIN, PM_AMM_PROGRAM_ID } from "./config";
 import { claimDusdc, receiptPda } from "./dispenser";
 import { attestPda, fetchAttestation, type Attestation } from "./attest";
 import { DICTS, I18nCtx, initialLang, loadDict, localeOf, persistLang, useI18n, type Dict, type Lang } from "./i18n";
@@ -1063,7 +1063,7 @@ function HedgePanel(props: {
     if (!mail.trim()) return;
     setParseState({ kind: "busy", text: "" });
     try {
-      const r = await fetch("/api/parse-itinerary", {
+      const r = await fetch(`${API_BASE}/api/parse-itinerary`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: mail }),

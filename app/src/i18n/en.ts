@@ -232,7 +232,7 @@ const en = {
   demo: {
     kicker: "Walkthrough",
     title: "Watch a real hedge, start to finish.",
-    sub: "Under two minutes, recorded on Solana devnet: claim test dollars, buy a hedge on the pm-AMM, open a market for a real flight, then read the on-chain evidence behind a settled one.",
+    sub: "About two minutes, recorded on Solana devnet: claim test dollars, buy a hedge on the pm-AMM, open a market for a real flight, then read the on-chain evidence behind a settled one.",
     note: "Every transaction in this recording is real and can be checked on the devnet explorer.",
   },
   connect: {

@@ -7,6 +7,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSPropertie
 const LiveMap = lazy(() => import("./LiveMap"));
 import { PublicKey } from "@solana/web3.js";
 import { useI18n } from "./i18n";
+import { API_BASE } from "./config";
 import { FlapText, Tilt } from "./ui";
 import { connection, fmtPct, fmtUsd, spendForPayout, MICRO, type FlightMarket } from "./pmamm";
 import { attestPda, fetchAttestation, type Attestation } from "./attest";
@@ -302,7 +303,7 @@ function LiveFlight({ flight, dest }: { flight: string; dest: string }) {
     let off = false;
     setInfo(null); setErr(false);
     const load = () =>
-      fetch(`/api/flight?f=${encodeURIComponent(flight)}&dest=${encodeURIComponent(dest)}`)
+      fetch(`${API_BASE}/api/flight?f=${encodeURIComponent(flight)}&dest=${encodeURIComponent(dest)}`)
         .then((r) => (r.ok ? r.json() : Promise.reject()))
         .then((j) => !off && setInfo(j))
         .catch(() => !off && setErr(true));
