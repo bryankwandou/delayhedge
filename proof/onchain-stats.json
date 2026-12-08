@@ -1,0 +1,119 @@
+{
+ "at": "2026-12-08T06:49:52.628Z",
+ "markets": 13,
+ "txs": 37,
+ "swaps": 4,
+ "distinctTraders": 3,
+ "volumeDusdc": 54.85,
+ "feesDusdc": 1.1,
+ "creates": 13,
+ "deposits": 23,
+ "resolves": 5,
+ "claims": 1,
+ "rows": [
+  {
+   "name": "DH|BA115|20261209|LHR-JFK|120",
+   "market": "QW5Verdx41rBmV2QyvoJMLGwvt3bUHvV8dBa4rAGS5u",
+   "resolved": false,
+   "txs": 1,
+   "swaps": 0,
+   "volume": 0
+  },
+  {
+   "name": "DHTEST|e2e|1796660085",
+   "market": "4d3ZMZzzdmPrUqwtJQdbv2ueTgPVMR6aEYiniXqRp9RK",
+   "resolved": true,
+   "txs": 4,
+   "swaps": 1,
+   "volume": 5
+  },
+  {
+   "name": "DH|UA1205|20261208|SFO-FLL|120",
+   "market": "6MYQwr3RYNrNW2hVDNkWwsEEvsb33FWLiLBzbdN8qfnb",
+   "resolved": false,
+   "txs": 5,
+   "swaps": 3,
+   "volume": 49.85
+  },
+  {
+   "name": "DH|BA115|20261207|LHR-JFK|120",
+   "market": "8sygMBdBfnT75ogQkX7YGXnaK2qH8i3zmPZ38Sg8tdkm",
+   "resolved": true,
+   "txs": 4,
+   "swaps": 0,
+   "volume": 0
+  },
+  {
+   "name": "DH|B6623|20261207|JFK-LAX|120",
+   "market": "993849pRUkQAXNa1GeTfcMvJr3cJb6wk5q3L7fNUURch",
+   "resolved": true,
+   "txs": 4,
+   "swaps": 0,
+   "volume": 0
+  },
+  {
+   "name": "DH|KL641|20261207|AMS-JFK|120",
+   "market": "EHiWCDxRoKSQkcKEyWR9V44htVna62nTaSDjiBPtWeGH",
+   "resolved": true,
+   "txs": 4,
+   "swaps": 0,
+   "volume": 0
+  },
+  {
+   "name": "DH|KL641|20261210|AMS-JFK|120",
+   "market": "EKQgWHuF5Z4YedVvcTWR44j4s58P2iRcQh4oG5ALw6oN",
+   "resolved": false,
+   "txs": 1,
+   "swaps": 0,
+   "volume": 0
+  },
+  {
+   "name": "DH|KL641|20261208|AMS-JFK|120",
+   "market": "EqzwvFCavj5uLuRuWLuNqudG9AZDbSS1S6tPoEJnPTvi",
+   "resolved": false,
+   "txs": 2,
+   "swaps": 0,
+   "volume": 0
+  },
+  {
+   "name": "DH|BA115|20261208|LHR-JFK|120",
+   "market": "F3Dz3PLgNB9b7KCzWfPKANJhyAu6v5bGyaJTqs3wuPnJ",
+   "resolved": false,
+   "txs": 2,
+   "swaps": 0,
+   "volume": 0
+  },
+  {
+   "name": "DH|BA286|20261207|SFO-LHR|120",
+   "market": "FoXHbdmidbEgDJyPiH7zGCoStwJEtzxWugtStqUcTkAU",
+   "resolved": false,
+   "txs": 2,
+   "swaps": 0,
+   "volume": 0
+  },
+  {
+   "name": "DH|DL400|20261207|SFO-BOS|120",
+   "market": "GAs3U1psdXtZ4t1bp14uReUmYtA436CNSVnTBqtXmuuF",
+   "resolved": true,
+   "txs": 4,
+   "swaps": 0,
+   "volume": 0
+  },
+  {
+   "name": "DH|DL400|20261208|SFO-BOS|120",
+   "market": "Gqd35ZzA6jz8j8WXXYv1wpsaPq66XRcPWnmJn2WzxEdB",
+   "resolved": false,
+   "txs": 2,
+   "swaps": 0,
+   "volume": 0
+  },
+  {
+   "name": "DH|KL642|20261207|JFK-AMS|120",
+   "market": "HgxFSrbXh12PYFknRpMa5YMuP6oxJ8eaXFTGUXXtidDy",
+   "resolved": false,
+   "txs": 2,
+   "swaps": 0,
+   "volume": 0
+  }
+ ]
+}
