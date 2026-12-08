@@ -199,6 +199,7 @@ export function HedgeBuilder({ markets, onOpen }: { markets: FlightMarket[]; onO
                   <span className="mono">{fmtPct(m.pYes)}</span>
                 </div>
               </div>
+              <LiveFlight flight={m.spec.flight} dest={m.spec.dest} />
             </div>
             <div className="pass-stub">
               <span className="label">{t.builder.costNow}</span>
@@ -336,5 +337,39 @@ export function Tour() {
         </ol>
       </div>
     </section>
+  );
+}
+
+// LiveFlight: real ADS-B status for the selected flight, via /api/flight (adsb.lol open ADS-B)
+type LiveInfo = { live: null | { altitudeM: number | null; speedMs: number | null; onGround: boolean; lat: number; lon: number; aircraft: string | null }; route: null | { airline?: string; from?: string; to?: string }; landed: null | { at: string }; checkedAt: string };
+function LiveFlight({ flight, dest }: { flight: string; dest: string }) {
+  const [info, setInfo] = useState<LiveInfo | null>(null);
+  const [err, setErr] = useState(false);
+  useEffect(() => {
+    let off = false;
+    setInfo(null); setErr(false);
+    const load = () =>
+      fetch(`/api/flight?f=${encodeURIComponent(flight)}&dest=${encodeURIComponent(dest)}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((j) => !off && setInfo(j))
+        .catch(() => !off && setErr(true));
+    load();
+    const id = setInterval(load, 60000);
+    return () => { off = true; clearInterval(id); };
+  }, [flight, dest]);
+  let text = "Checking live ADS-B…";
+  if (err) text = "Live tracking unavailable right now";
+  else if (info?.live && !info.live.onGround)
+    text = `Airborne now · ${Math.round((info.live.altitudeM ?? 0) * 3.281).toLocaleString()} ft · ${Math.round((info.live.speedMs ?? 0) * 1.944)} kt${info.live.aircraft ? ` · ${info.live.aircraft}` : ""}`;
+  else if (info?.landed)
+    text = `Landed ${new Date(info.landed.at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`;
+  else if (info?.live?.onGround) text = "On the ground, transponder on";
+  else if (info?.route) text = `${info.route.airline ?? ""} ${info.route.from ?? ""}→${info.route.to ?? ""} · not transmitting now`;
+  else if (info) text = "Not in the air yet";
+  return (
+    <p className="pass-live" aria-live="polite">
+      <span className="label">Live ADS-B · adsb.lol</span>
+      <span className="mono">{text}</span>
+    </p>
   );
 }

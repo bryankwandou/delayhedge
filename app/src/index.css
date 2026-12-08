@@ -726,3 +726,5 @@ input::placeholder, textarea::placeholder { color: var(--placeholder); }
 /* route map: real coastlines (Natural Earth) */
 .rm-land { fill: rgba(148, 170, 210, 0.13); stroke: rgba(170, 190, 225, 0.38); stroke-width: 0.8; stroke-linejoin: round; }
 [data-theme="light"] .rm-land { fill: rgba(30, 50, 90, 0.10); stroke: rgba(30, 50, 90, 0.35); }
+
+.pass-live { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 13px; color: #3a2e1c; border-top: 1px dashed rgba(15, 26, 46, 0.2); padding-top: 12px; }
