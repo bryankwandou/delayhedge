@@ -1,0 +1,7 @@
+{
+  "note": "KL642 of 7 Dec 2026 (JFK-AMS). Evidence from the trip.com / VariFlight flight-history table, read on 8 Dec 2026 12:45 UTC: departed JFK 5:16 PM, arrived AMS 5:26 AM local (scheduled 6:00 AM). dh_attest evidence first, then pm-AMM resolveMarket.",
+  "attestProgram": "7e9zJ4Rr98J1P6YgQwpXgEqEQqHqpo9XQDLG9981yuPs",
+  "markets": [
+    {"name":"DH|KL642|20261207|JFK-AMS|120","market":"HgxFSrbXh12PYFknRpMa5YMuP6oxJ8eaXFTGUXXtidDy","scheduledUtc":"2026-12-08T05:00:00Z","actualUtc":"2026-12-08T04:26:00Z","delayMin":-34,"outcome":"NO","attestation":"FQg3s9BiDUzq7sLVZZc6aD2cLCFqr9vVSH3WF11sNPaF","attestTx":"HRLmJaKqS6pfC4ApKWduX6YyLYigYfpnK9JXJP7HWVRzEp8pvmyja5JneQXugfwgo9D4wkbubajyueoukJ326Mi","resolveTx":"yKNcDAwLcxqNkoDVQZ6UU9qYSmmudwBRqAFHWUBSrTFB4zy9sGrb1QpTsDwgwcAA9qs1LPm4e4UScA2fjJYqmw5","source":"https://us.trip.com/flights/status-kl642"}
+  ]
+}
