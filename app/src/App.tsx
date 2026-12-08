@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useAnchorWallet, useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { AnchorProvider } from "@anchor-lang/core";
@@ -379,7 +379,7 @@ function Landing(props: {
         <Faq />
         <section className="cta-band" data-reveal>
           <div className="cta-flap" aria-hidden="true">
-            <FlapText text="BOARDING" />
+            <BoardingFlap />
           </div>
           <h2>{t.cta.title}</h2>
           <button className="btn big" onClick={newHedge}>
@@ -523,10 +523,10 @@ function Board(props: {
               </tr>
             </thead>
             <tbody>
-              {markets.map((m) => {
+              {markets.map((m, i) => {
                 const cost = isOpen(m) ? spendForPayout(m, 100 * MICRO, "yes") : null;
                 return (
-                  <tr key={m.pda.toBase58()} onClick={() => openMarket(m)}>
+                  <tr key={m.pda.toBase58()} onClick={() => openMarket(m)} style={{ "--i": i } as CSSProperties}>
                     <td data-label={t.board.flight}>
                       <FlapText text={m.spec.flight} className="sm" />
                     </td>
@@ -536,7 +536,14 @@ function Board(props: {
                     <td data-label={t.board.date}>{prettyDate(m.spec.date, lang)}</td>
                     <td data-label={t.board.arrival}>{fmtTime(m.scheduledArrival, lang)}</td>
                     <td data-label={t.board.odds} className="r">
-                      {m.resolved ? <span className="muted">—</span> : <FlapText text={fmtPct(m.pYes)} className="sm odds" />}
+                      {m.resolved ? (
+                        <span className="muted">—</span>
+                      ) : (
+                        // remounts when the price changes, so the cell flashes on every live update
+                        <span className="odds-flash" key={fmtPct(m.pYes)}>
+                          <FlapText text={fmtPct(m.pYes)} className="sm odds" />
+                        </span>
+                      )}
                     </td>
                     <td data-label={t.board.cost} className="r mono">
                       {cost === null ? "—" : fmtUsd(cost)}
@@ -1389,7 +1396,7 @@ function Evidence({ market }: { market: FlightMarket }) {
       {att ? (
         <>
           <p className="muted small">{t.evidence.lead}</p>
-          <p className={att.outcome === 1 ? "ev-out late" : "ev-out ontime"}>
+          <p className={att.outcome === 1 ? "ev-out late stamp" : "ev-out ontime stamp"}>
             {att.outcome === 1 ? t.evidence.late(market.spec.thresholdMin / 60) : t.evidence.ontime}
           </p>
           <dl className="ev-grid">
@@ -1426,4 +1433,15 @@ function Evidence({ market }: { market: FlightMarket }) {
       )}
     </section>
   );
+}
+
+/** The boarding banner flips like a real board: on time, delayed, then hedged. */
+function BoardingFlap() {
+  const words = ["ON TIME", "DELAYED", "HEDGED"];
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setN((v) => (v + 1) % words.length), 3200);
+    return () => clearInterval(id);
+  }, [words.length]);
+  return <FlapText text={words[n]} pad={8} />;
 }

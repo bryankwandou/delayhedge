@@ -7,3 +7,6 @@ target/
 .env*
 docs/
 video/out/
+deck/canva-shots/
+deck/canva-build*.json
+deck/canva-build.log

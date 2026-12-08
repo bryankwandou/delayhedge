@@ -26,7 +26,7 @@ export function Logo({ size = 30 }: { size?: number }) {
       <rect x="2" y="31" width="60" height="2" fill="#0a111f" />
       <circle cx="5" cy="32" r="2.2" fill="#0a111f" />
       <circle cx="59" cy="32" r="2.2" fill="#0a111f" />
-      <path d="M12 46 C 22 20, 40 14, 52 18" fill="none" stroke="#ffb547" strokeWidth="4" strokeLinecap="round" />
+      <path className="logo-arc" pathLength={1} d="M12 46 C 22 20, 40 14, 52 18" fill="none" stroke="#ffb547" strokeWidth="4" strokeLinecap="round" />
       <path d="M12 46 C 22 20, 40 14, 52 18" fill="none" stroke="#0a111f" strokeWidth="1.2" strokeDasharray="2 5" strokeLinecap="round" />
       <path d="M47 12 L56 17.5 L48 23 Z" fill="#ffb547" />
       <circle cx="12" cy="46" r="4" fill="#ffb547" />
