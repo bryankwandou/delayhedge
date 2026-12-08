@@ -1,4 +1,4 @@
-import { Connection, PublicKey } from "@solana/web3.js";
+import { Connection, PublicKey, type AccountInfo } from "@solana/web3.js";
 import { AnchorProvider } from "@anchor-lang/core";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import {
@@ -46,8 +46,14 @@ export function snapshot(pda: PublicKey, account: MarketAccount): FlightMarket |
   const endTs = Number(account.endTs.toString());
   const lZero = i80f48ToNumber(account.lZero as never);
   const lEff = lZero * Math.sqrt(Math.max(endTs - now, 1));
-  const x = i80f48ToNumber(account.reserveYes as never);
-  const y = i80f48ToNumber(account.reserveNo as never);
+  // Stored reserves sit on the curve for L at the last accrual. Every swap accrues
+  // first, and the curve is linear in L at a fixed price, so scaling the reserves
+  // by L_eff / L_last gives exactly what the next trade will see.
+  const lastAccrual = Number((account as unknown as { lastAccrualTs: { toString(): string } }).lastAccrualTs.toString());
+  const lLast = lZero * Math.sqrt(Math.max(endTs - Math.min(lastAccrual, now), 1));
+  const scale = lLast > 0 ? lEff / lLast : 1;
+  const x = i80f48ToNumber(account.reserveYes as never) * scale;
+  const y = i80f48ToNumber(account.reserveNo as never) * scale;
   const resolved = Boolean(account.resolved);
   const pYes = resolved ? (account.winningSide === 1 ? 1 : 0) : lEff > 0 ? priceFromReserves(x, y, lEff) : 0.5;
   return {
@@ -119,6 +125,37 @@ export interface Position {
   market: FlightMarket;
   yes: number; // micro
   no: number; // micro
+}
+
+/** SPL token account amount (u64 at byte 64); 0 when the account does not exist. */
+const amountOf = (info: AccountInfo<Buffer> | null | undefined): number =>
+  info && info.data.length >= 72 ? Number(Buffer.from(info.data).readBigUInt64LE(64)) : 0;
+
+export interface WalletState {
+  positions: Position[];
+  dusdc: number; // micro
+  sol: number;
+  claimed: boolean;
+}
+
+/**
+ * Everything the header and "My hedges" need, in two RPC calls: one
+ * getMultipleAccountsInfo (dUSDC account, claim receipt, every YES/NO account)
+ * and one getBalance. The public devnet RPC rate-limits bursts of single calls.
+ */
+export async function fetchWalletState(owner: PublicKey, markets: FlightMarket[], receipt: PublicKey): Promise<WalletState> {
+  const keys: PublicKey[] = [getAssociatedTokenAddressSync(DUSDC_MINT, owner, true), receipt];
+  for (const m of markets) {
+    keys.push(getAssociatedTokenAddressSync(readClient.yesMint(m.pda), owner, true));
+    keys.push(getAssociatedTokenAddressSync(readClient.noMint(m.pda), owner, true));
+  }
+  const infos: (AccountInfo<Buffer> | null)[] = [];
+  for (let i = 0; i < keys.length; i += 100) infos.push(...(await connection.getMultipleAccountsInfo(keys.slice(i, i + 100))));
+  const lamports = await connection.getBalance(owner);
+  const positions = markets
+    .map((m, i) => ({ market: m, yes: amountOf(infos[2 + 2 * i]), no: amountOf(infos[3 + 2 * i]) }))
+    .filter((p) => p.yes > 0 || p.no > 0);
+  return { positions, dusdc: amountOf(infos[0]), sol: lamports / 1e9, claimed: infos[1] !== null };
 }
 
 export async function fetchPositions(owner: PublicKey, markets: FlightMarket[]): Promise<Position[]> {

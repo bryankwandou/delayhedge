@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:01,337
+Why a pm-AMM?
+
+2
+00:00:01,287 --> 00:00:06,744
+A delay market has a hard deadline, and near the end anyone with a flight tracker knows the answer.
+
+3
+00:00:06,744 --> 00:00:12,153
+The dynamic pm-AMM shrinks liquidity as time runs out, so late traders can't drain the pool.
+

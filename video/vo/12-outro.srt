@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:03,825
+AXA tried flight-delay insurance on Ethereum and shut it down.
+
+2
+00:00:03,775 --> 00:00:05,410
+We turned it into a market.
+
+3
+00:00:05,410 --> 00:00:07,946
+DelayHedge, live on Solana devnet.
+

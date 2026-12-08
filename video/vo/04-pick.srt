@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:03,657
+Say I'm flying United twelve oh five to Fort Lauderdale today.
+
+2
+00:00:03,607 --> 00:00:06,083
+I want a hundred dollars back if it goes wrong.
+
+3
+00:00:06,083 --> 00:00:08,355
+The quote shows what that costs right now.
+

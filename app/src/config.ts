@@ -8,3 +8,4 @@ export const PM_AMM_PROGRAM_ID = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3G
 export const DUSDC_MINT = new PublicKey(deployed.dusdcMint);
 export const DISPENSER_PROGRAM_ID = new PublicKey(deployed.dispenserProgramId);
 export const DEFAULT_THRESHOLD_MIN = 120;
+export const ATTEST_PROGRAM_ID = new PublicKey(deployed.attestProgramId);

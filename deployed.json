@@ -9,5 +9,8 @@
   "adminMintSignature": "2UA5W8Zuzr6Cxr4Let2SEDNsJVj4nstD5J7ip4TR8hmsffgUK329NuF7RQzv5hpAFNaok265BZG1QJ9twLyERsb2",
   "adminAta": "8tVezSwU6MfXSdBsbdyEg4sw7mo7iTvK3kHz6objg7Pw",
   "sbpfArch": "v3",
-  "build": "cargo build-sbf --tools-version v1.54 --arch v3 (devnet has SIMD-0500 active: v0/v1/v2 deploys rejected)"
+  "build": "cargo build-sbf --tools-version v1.54 --arch v3 (devnet has SIMD-0500 active: v0/v1/v2 deploys rejected)",
+  "attestProgramId": "7e9zJ4Rr98J1P6YgQwpXgEqEQqHqpo9XQDLG9981yuPs",
+  "attestDeploySig": "wrWSoigMQvwpb4df4wofHjCZuuEnKxmMuXvhJHo2PTN4VMMQ2zptBJK6x1YoNpTyrxiGDJDV43SecKazYHXkH51",
+  "attestFramework": "pinocchio 0.11.2, sbpf v3"
 }

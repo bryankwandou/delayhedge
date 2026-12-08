@@ -1,0 +1,8 @@
+1
+00:00:00,100 --> 00:00:02,023
+Your flight is two hours late.
+
+2
+00:00:01,973 --> 00:00:04,965
+In the US, the airline owes you nothing in cash.
+

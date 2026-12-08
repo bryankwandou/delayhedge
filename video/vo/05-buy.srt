@@ -1,0 +1,8 @@
+1
+00:00:00,100 --> 00:00:02,203
+One click, one signature.
+
+2
+00:00:02,153 --> 00:00:06,300
+That is a real swap on the PREDICT pm-AMM, confirmed in about a second.
+

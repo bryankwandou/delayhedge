@@ -1,0 +1,14 @@
+[
+  ["01-hook", "Your flight is two hours late. In the US, the airline owes you nothing in cash."],
+  ["02-idea", "DelayHedge fixes that with a market. Every flight number gets its own prediction market on Solana. Will it land two hours late, or get cancelled? The price is the live chance."],
+  ["03-wallet", "Connect a devnet wallet and take two hundred fifty test dollars from our dispenser program. Play money, real transactions."],
+  ["04-pick", "Say I'm flying United twelve oh five to Fort Lauderdale today. I want a hundred dollars back if it goes wrong. The quote shows what that costs right now."],
+  ["05-buy", "One click, one signature. That is a real swap on the PREDICT pm-AMM, confirmed in about a second."],
+  ["06-explorer", "And here it is on the Solana explorer."],
+  ["07-mine", "The hedge shows up under My hedges. If the flight lands two hours late, every token pays one dollar."],
+  ["08-create", "No market for your flight yet? Type the number, and the route fills in from open flight data. Add the arrival time and open the market yourself. Creators earn half the trading fee."],
+  ["09-evidence", "After landing, the creator writes the flight record to Solana with our Pinocchio program, then settles. Anyone can audit it. Yesterday's four flights all landed on time, and the record says so."],
+  ["10-why", "Why a pm-AMM? A delay market has a hard deadline, and near the end anyone with a flight tracker knows the answer. The dynamic pm-AMM shrinks liquidity as time runs out, so late traders can't drain the pool."],
+  ["11-langs", "The whole app works in English, Indonesian, Spanish and Chinese."],
+  ["12-outro", "AXA tried flight-delay insurance on Ethereum and shut it down. We turned it into a market. DelayHedge, live on Solana devnet."]
+]

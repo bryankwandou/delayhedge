@@ -1,0 +1,8 @@
+1
+00:00:00,100 --> 00:00:04,871
+Connect a devnet wallet and take two hundred fifty test dollars from our dispenser program.
+
+2
+00:00:04,821 --> 00:00:07,165
+Play money, real transactions.
+

@@ -1,0 +1,16 @@
+1
+00:00:00,100 --> 00:00:01,782
+No market for your flight yet?
+
+2
+00:00:01,732 --> 00:00:05,050
+Type the number, and the route fills in from open flight data.
+
+3
+00:00:05,050 --> 00:00:07,814
+Add the arrival time and open the market yourself.
+
+4
+00:00:07,814 --> 00:00:09,941
+Creators earn half the trading fee.
+

@@ -1,0 +1,8 @@
+1
+00:00:00,100 --> 00:00:02,107
+The hedge shows up under My hedges.
+
+2
+00:00:02,057 --> 00:00:05,855
+If the flight lands two hours late, every token pays one dollar.
+

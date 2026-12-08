@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:05,869
+After landing, the creator writes the flight record to Solana with our Pinocchio program, then settles.
+
+2
+00:00:05,819 --> 00:00:07,105
+Anyone can audit it.
+
+3
+00:00:07,105 --> 00:00:11,107
+Yesterday's four flights all landed on time, and the record says so.
+

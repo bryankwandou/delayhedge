@@ -1,0 +1,16 @@
+1
+00:00:00,100 --> 00:00:02,119
+DelayHedge fixes that with a market.
+
+2
+00:00:02,069 --> 00:00:05,398
+Every flight number gets its own prediction market on Solana.
+
+3
+00:00:05,398 --> 00:00:07,874
+Will it land two hours late, or get cancelled?
+
+4
+00:00:07,874 --> 00:00:09,761
+The price is the live chance.
+

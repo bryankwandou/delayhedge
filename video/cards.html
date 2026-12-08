@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>DelayHedge video cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg: #080e1a; --panel: #0f192d; --line: #1f2f4d; --text: #e9eef7; --muted: #8e9cb6; --amber: #ffb547; --late: #ff7a6b; --tile: #131d31; --tile-hi: #1a2742; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: Archivo, system-ui, sans-serif; overflow: hidden; }
+  body::before { content: ""; position: fixed; inset: 0; background:
+      radial-gradient(900px 500px at 78% 18%, rgba(255, 181, 71, 0.10), transparent 60%),
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px) 0 0 / 48px 48px; }
+  .card { position: absolute; inset: 0; display: none; padding: 0 120px; flex-direction: column; justify-content: center; }
+  .card.on { display: flex; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .kicker { font-family: "JetBrains Mono", monospace; color: var(--amber); letter-spacing: 0.24em; font-size: 20px; text-transform: uppercase; opacity: 0; animation: up 0.7s 0.2s cubic-bezier(.22,1,.36,1) forwards; }
+  .row { display: flex; gap: 26px; margin: 34px 0 44px; perspective: 900px; }
+  .cell { display: flex; gap: 6px; }
+  .t { width: 58px; height: 84px; border-radius: 7px; background: linear-gradient(var(--tile-hi) 50%, var(--tile) 50%); position: relative; display: grid; place-items: center; font: 700 50px "JetBrains Mono", monospace; color: var(--amber); box-shadow: inset 0 -1px 0 rgba(0,0,0,.5), 0 8px 18px rgba(0,0,0,.28); }
+  .t::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(4,8,16,.85); }
+  .t.flip { animation: flap 0.16s cubic-bezier(.55,0,.75,.3); }
+  .t.red { color: var(--late); }
+  h1 { margin: 0; font-size: 96px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; }
+  h1 span { display: block; opacity: 0; transform: translateY(26px); }
+  h1 .a { color: var(--amber); }
+  .show span:nth-child(1) { animation: up 0.8s cubic-bezier(.22,1,.36,1) forwards; }
+  .show span:nth-child(2) { animation: up 0.8s 0.9s cubic-bezier(.22,1,.36,1) forwards; }
+  @keyframes up { to { opacity: 1; transform: none; } }
+  @keyframes flap { 0% { transform: rotateX(0); } 50% { transform: rotateX(-80deg); } 100% { transform: rotateX(0); } }
+  /* outro */
+  .brand { display: flex; align-items: center; gap: 28px; opacity: 0; animation: up 0.8s 0.1s cubic-bezier(.22,1,.36,1) forwards; }
+  .brand b { font-size: 92px; letter-spacing: -0.03em; font-weight: 700; }
+  .brand b i { font-style: normal; color: var(--amber); font-weight: 800; }
+  .tag { font-size: 40px; margin: 26px 0 46px; color: var(--text); opacity: 0; animation: up 0.8s 0.6s cubic-bezier(.22,1,.36,1) forwards; }
+  .proof { display: grid; grid-template-columns: repeat(3, auto); gap: 0; justify-content: start; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); opacity: 0; animation: up 0.8s 1.1s cubic-bezier(.22,1,.36,1) forwards; }
+  .proof div { padding: 22px 48px 22px 0; margin-right: 48px; border-right: 1px solid var(--line); }
+  .proof div:last-child { border-right: 0; }
+  .proof strong { display: block; font: 700 46px "JetBrains Mono", monospace; color: var(--amber); }
+  .proof span { font-size: 20px; color: var(--muted); }
+  .url { margin-top: 46px; font: 700 34px "JetBrains Mono", monospace; color: var(--text); opacity: 0; animation: up 0.8s 1.6s cubic-bezier(.22,1,.36,1) forwards; }
+  .url small { display: block; font: 500 19px Archivo, sans-serif; color: var(--muted); margin-top: 10px; letter-spacing: 0.02em; }
+</style>
+</head>
+<body>
+<section class="card" id="intro">
+  <p class="kicker">Departures · today</p>
+  <div class="row" id="board"></div>
+  <h1 id="hook"><span>Your flight is two hours late.</span><span class="a">The airline owes you $0 in cash.</span></h1>
+</section>
+
+<section class="card" id="outro">
+  <div class="brand">
+    <svg width="120" height="120" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="2" y="2" width="60" height="60" rx="11" fill="#14213a" />
+      <rect x="2" y="2" width="60" height="29" rx="11" fill="#1b2c4b" />
+      <rect x="2" y="20" width="60" height="11" fill="#1b2c4b" />
+      <rect x="2" y="31" width="60" height="2" fill="#0a111f" />
+      <path d="M12 46 C 22 20, 40 14, 52 18" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round" />
+      <path d="M47 12 L56 17.5 L48 23 Z" fill="#ffb547" />
+      <circle cx="12" cy="46" r="4" fill="#ffb547" />
+    </svg>
+    <b>Delay<i>Hedge</i></b>
+  </div>
+  <p class="tag">Your flight is late. Get paid before you land.</p>
+  <div class="proof">
+    <div><strong id="p1">11</strong><span>flight markets on devnet</span></div>
+    <div><strong>4</strong><span>settled with on-chain evidence</span></div>
+    <div><strong>2</strong><span>programs: Anchor + Pinocchio</span></div>
+  </div>
+  <p class="url">delayhedge.vercel.app<small>Built on the $PREDICT pm-AMM · Solana devnet · play money only</small></p>
+</section>
+
+<script>
+  const id = (location.hash || "#intro").slice(1);
+  const params = new URLSearchParams(location.search);
+  if (params.get("markets")) document.getElementById("p1").textContent = params.get("markets");
+  document.getElementById(id).classList.add("on");
+  if (id === "intro") {
+    const CH = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-+→";
+    const groups = [["UA1205", 6], ["SFO-FLL", 7], ["ON TIME", 8]];
+    const board = document.getElementById("board");
+    const tiles = groups.map(([, n]) => {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      const ts = Array.from({ length: n }, () => { const t = document.createElement("div"); t.className = "t"; t.textContent = " "; cell.appendChild(t); return t; });
+      board.appendChild(cell);
+      return ts;
+    });
+    const setText = (ts, text, delay, red) => {
+      [...text.padEnd(ts.length)].forEach((target, i) => {
+        let steps = 0;
+        const tick = () => {
+          const t = ts[i];
+          if (t.textContent === target || steps > 9) { t.textContent = target; t.classList.toggle("red", !!red); return; }
+          t.textContent = steps > 6 ? target : CH[Math.floor(Math.random() * CH.length)];
+          t.classList.remove("flip"); void t.offsetWidth; t.classList.add("flip");
+          steps++; setTimeout(tick, 60);
+        };
+        setTimeout(tick, delay + i * 45);
+      });
+    };
+    groups.forEach(([text], g) => setText(tiles[g], text, 250 + g * 220));
+    setTimeout(() => setText(tiles[2], "+2H LATE", 0, true), 1900);
+    setTimeout(() => document.getElementById("hook").classList.add("show"), 2300);
+  }
+</script>
+</body>
+</html>
