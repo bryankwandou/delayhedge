@@ -68,6 +68,11 @@ async function groqParse(text, key) {
 }
 
 export default async function handler(req, res) {
+  // the static GitHub Pages copy of the app calls this route cross-origin
+  res.setHeader("access-control-allow-origin", "*");
+  res.setHeader("access-control-allow-methods", "POST, OPTIONS");
+  res.setHeader("access-control-allow-headers", "content-type");
+  if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") {
     res.setHeader("allow", "POST");
     return res.status(405).json({ error: "POST only" });
