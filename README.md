@@ -29,6 +29,8 @@ All four swaps so far come from our own test wallets, including the two recorded
 
 ## The problem
 
+Only **76.42%** of US airline flights arrived on time in 2025, so nearly one in four ran 15+ minutes late, was cancelled or diverted ([BTS Annual Airline On-Time Rankings 2003-2025](https://www.bts.gov/topics/airlines-and-airports/annual-airline-time-rankings-2003-2025), all marketing carriers).
+
 - In the US, airlines must refund cancelled flights but owe **no cash compensation for delays** ([Al Jazeera, 14 Nov 2025](https://www.aljazeera.com/economy/2025/11/14/trump-admin-to-end-plan-requiring-airlines-to-pay-passengers-for-delays)). The proposed rule that would have required it was **withdrawn on 17 Nov 2025** ([Federal Register](https://www.govinfo.gov/content/pkg/FR-2025-11-17/html/2025-20042.htm)).
 - Delays are expensive for passengers. The NEXTOR *Total Delay Impact Study* (2010) put the cost of US domestic flight delays at $32.9B, of which $16.7B fell on passengers ([UC Berkeley Engineering](https://engineering.berkeley.edu/news/2010/11/flight-delays-cost-more-than-just-time/)).
 - Disruption is ongoing. Dense fog at Amsterdam Schiphol hit more than 250 flights on 30 Nov 2026 ([NL Times](https://nltimes.nl/node/93521)).
@@ -56,6 +58,10 @@ The pm-AMM also gives a clean consumer quote. DelayHedge inverts the pm-AMM swap
 ## Why Solana
 
 A $20 hedge only makes sense if fees are tiny. Solana transactions cost a fraction of a cent and confirm in about a second, and the pm-AMM program is already live there.
+
+## Live flight data
+
+`/api/flight?f=BA286` returns the airline and route (adsbdb) and, while the aircraft is transmitting, its live altitude, speed, position and type from open ADS-B data (adsb.lol). No API key. The boarding pass shows it and refreshes every minute.
 
 ## What was built during the hackathon
 
