@@ -8,8 +8,13 @@ const { client, DUSDC } = require("./common.cjs");
   const all = (await c.accounts.market.all([{ memcmp: { offset: 48, bytes: DUSDC.toBase58() } }])).filter((m) => m.account.collateralMint.equals(DUSDC));
   for (const { publicKey, account: a } of all) {
     const end = a.endTs.toNumber();
-    const lEff = i80f48ToNumber(a.lZero) * Math.sqrt(Math.max(end - now, 1));
-    const p = priceFromReserves(i80f48ToNumber(a.reserveYes), i80f48ToNumber(a.reserveNo), lEff);
+    const lZero = i80f48ToNumber(a.lZero);
+    const lEff = lZero * Math.sqrt(Math.max(end - now, 1));
+    // reserves are stored as of the last accrual; scale them to L_eff now, exactly as the program's
+    // accrue instruction does (checked against a simulated accrue), or the price drifts toward 0
+    const lLast = lZero * Math.sqrt(Math.max(end - Math.min(a.lastAccrualTs.toNumber(), now), 1));
+    const k = lLast > 0 ? lEff / lLast : 1;
+    const p = priceFromReserves(i80f48ToNumber(a.reserveYes) * k, i80f48ToNumber(a.reserveNo) * k, lEff);
     const state = a.resolved ? `resolved ${a.winningSide === 1 ? "YES" : "NO"}` : end <= now ? "awaiting result" : `open ${(p * 100).toFixed(1)}%`;
     console.log(`${decodeName(a.name).padEnd(36)} ${state.padEnd(18)} ${publicKey.toBase58()}`);
   }
