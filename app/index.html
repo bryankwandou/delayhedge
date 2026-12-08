@@ -6,6 +6,11 @@
     <title>DelayHedge: hedge your own flight delay on Solana</title>
     <meta name="description" content="Every flight number is its own prediction market. Buy YES on your flight: if it lands 2h+ late or is cancelled, each token pays 1 dUSDC. pm-AMM on Solana devnet, play money only." />
     <meta name="theme-color" content="#080e1a" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      // set the theme before first paint (no flash): saved choice, otherwise the brand's dark board
+      (function () { var t = null; try { t = localStorage.getItem("dh.theme"); } catch (e) {} if (t !== "light") t = "dark"; document.documentElement.setAttribute("data-theme", t); })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./og.png" />
     <meta property="og:type" content="website" />

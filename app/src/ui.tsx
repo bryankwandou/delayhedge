@@ -129,9 +129,8 @@ export function Tilt({ children, className = "", max = 6 }: { children: ReactNod
 // Scroll reveal: adds .in to every [data-reveal] once it enters the viewport.
 export function useReveal(deps: unknown[]) {
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not(.in)"));
     if (!("IntersectionObserver" in window)) {
-      els.forEach((e) => e.classList.add("in"));
+      document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((e) => e.classList.add("in"));
       return;
     }
     const io = new IntersectionObserver(
@@ -144,8 +143,22 @@ export function useReveal(deps: unknown[]) {
         }),
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
     );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
+    const watch = (root: ParentNode) => root.querySelectorAll<HTMLElement>("[data-reveal]:not(.in)").forEach((e) => io.observe(e));
+    watch(document);
+    // sections that mount later (after chain data arrives) get revealed too
+    const mo = new MutationObserver((muts) => {
+      for (const m of muts)
+        m.addedNodes.forEach((n) => {
+          if (!(n instanceof HTMLElement)) return;
+          if (n.matches("[data-reveal]:not(.in)")) io.observe(n);
+          watch(n);
+        });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }

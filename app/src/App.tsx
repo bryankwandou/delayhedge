@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useAnchorWallet, useWallet } from "@solana/wallet-adapter-react";
-import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { AnchorProvider } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
 import {
@@ -22,8 +21,12 @@ import { encodeName, evidenceLinks, isValidFlight, lookupRoute, normalizeFlight 
 import { DEFAULT_THRESHOLD_MIN, PM_AMM_PROGRAM_ID } from "./config";
 import { claimDusdc, receiptPda } from "./dispenser";
 import { attestPda, fetchAttestation, type Attestation } from "./attest";
-import { DICTS, I18nCtx, LANGS, LOCALE, initialLang, persistLang, useI18n, type Dict, type Lang } from "./i18n";
+import { DICTS, I18nCtx, initialLang, loadDict, localeOf, persistLang, useI18n, type Dict, type Lang } from "./i18n";
+import { LangPicker } from "./LangPicker";
+import { ThemeToggle } from "./ThemeToggle";
+import { WalletButton } from "./WalletConnect";
 import { FlapText, GlobeArcs, Logo, Tilt, useReveal } from "./ui";
+import { HedgeBuilder, RouteMap, SettledShelf, Tour } from "./motion";
 
 type Route = "home" | "board" | "hedge" | "mine" | "how";
 type Toast = { kind: "ok" | "err"; text: string; sig?: string } | null;
@@ -47,7 +50,7 @@ function timeLeft(endTs: number, t: Dict): string {
 }
 
 function fmtTime(unix: number, lang: Lang): string {
-  return new Date(unix * 1000).toLocaleString(LOCALE[lang], {
+  return new Date(unix * 1000).toLocaleString(localeOf(lang), {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -58,7 +61,7 @@ function fmtTime(unix: number, lang: Lang): string {
 
 function prettyDate(ymd: string, lang: Lang): string {
   const d = new Date(`${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}T12:00:00Z`);
-  return d.toLocaleDateString(LOCALE[lang], { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  return d.toLocaleDateString(localeOf(lang), { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
 function errText(e: unknown, t: Dict): string {
@@ -72,23 +75,42 @@ const isOpen = (m: FlightMarket) => !m.resolved && m.endTs > Date.now() / 1000;
 
 export default function App() {
   const [lang, setLangState] = useState<Lang>(initialLang);
-  const t = DICTS[lang];
-  const setLang = (l: Lang) => {
-    setLangState(l);
-    persistLang(l);
-  };
+  const [t, setT] = useState<Dict>(() => DICTS[lang] ?? DICTS.en);
+  const [loading, setLoading] = useState<Lang | null>(null);
+  const setLang = useCallback((l: Lang) => {
+    if (DICTS[l]) {
+      setLangState(l);
+      setT(DICTS[l]);
+      persistLang(l);
+      return;
+    }
+    setLoading(l);
+    loadDict(l)
+      .then((d) => {
+        setLangState(l);
+        setT(d);
+        persistLang(l);
+      })
+      .catch(() => {
+        /* missing file: stay on the current language */
+      })
+      .finally(() => setLoading(null));
+  }, []);
+  // a machine language saved from an earlier visit loads after first paint
   useEffect(() => {
-    document.documentElement.lang = t.meta.htmlLang;
-  }, [t]);
+    if (!DICTS[lang]) setLang(lang);
+    else persistLang(lang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
-    <I18nCtx.Provider value={{ lang, t, setLang }}>
+    <I18nCtx.Provider value={{ lang, t, setLang, loading }}>
       <Shell />
     </I18nCtx.Provider>
   );
 }
 
 function Shell() {
-  const { t, lang, setLang } = useI18n();
+  const { t, lang } = useI18n();
   const wallet = useWallet();
   const anchorWallet = useAnchorWallet();
   const [route, setRoute] = useState<Route>(readRoute);
@@ -228,20 +250,8 @@ function Shell() {
             ))}
           </nav>
           <div className="wallet-area">
-            <label className="lang" title={t.nav.language}>
-              <span className="sr-only">{t.nav.language}</span>
-              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-                <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                <path d="M2.5 10h15M10 2.5c2.4 2.2 2.4 12.8 0 15M10 2.5c-2.4 2.2-2.4 12.8 0 15" fill="none" stroke="currentColor" strokeWidth="1.2" />
-              </svg>
-              <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-                {LANGS.map((l) => (
-                  <option key={l} value={l} aria-label={DICTS[l].meta.langName}>
-                    {DICTS[l].meta.short}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <LangPicker />
+            <ThemeToggle />
             {wallet.publicKey && (
               <div className="bal">
                 <strong>{dusdc === null ? "…" : fmtUsd(dusdc)}</strong> dUSDC
@@ -253,7 +263,7 @@ function Shell() {
                 {busy === "claim" ? t.wallet.claiming : t.wallet.claim}
               </button>
             )}
-            <WalletMultiButton />
+            <WalletButton />
           </div>
         </div>
       </header>
@@ -267,7 +277,14 @@ function Shell() {
 
       <div className="toast-wrap" aria-live="polite">
         {toast && (
-          <div className={`toast ${toast.kind}`} role={toast.kind === "err" ? "alert" : "status"}>
+          <div className={`toast ${toast.kind}${toast.sig ? " pass-toast" : ""}`} role={toast.kind === "err" ? "alert" : "status"}>
+            {toast.sig && (
+              <span className="toast-stub" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                  <path d="M2 16l20-6-2-3-7 2-6-5-2 1 4 5-5 1.5-2-2-1.5.5z" fill="currentColor" />
+                </svg>
+              </span>
+            )}
             <span>
               {toast.text}{" "}
               {toast.sig && (
@@ -336,17 +353,28 @@ function Landing(props: {
   newHedge: () => void;
   go: (r: Route) => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { markets, loading, refresh, openMarket, newHedge } = props;
+  // depth parallax: layers drift against the pointer ("Particle Self" reference, re-made for the board)
+  const parallax = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    e.currentTarget.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
   return (
     <>
-      <section className="hero">
+      <section className="hero" onPointerMove={parallax}>
         <div className="hero-grid page">
           <div className="hero-copy">
             <p className="kicker">{t.hero.kicker}</p>
             <h1>
-              <span>{t.hero.title1}</span>
-              <span className="h1-accent">{t.hero.title2}</span>
+              <span className="h1-line">
+                <span>{t.hero.title1}</span>
+              </span>
+              <span className="h1-line h1-accent">
+                <span>{t.hero.title2}</span>
+              </span>
             </h1>
             <p className="hero-sub">{t.hero.sub}</p>
             <div className="hero-cta">
@@ -369,12 +397,15 @@ function Landing(props: {
 
       <div className="page" id="departures">
         <Board markets={markets} loading={loading} refresh={refresh} openMarket={openMarket} />
+        <HedgeBuilder markets={markets} onOpen={openMarket} />
+        <RouteMap markets={markets} />
         <DemoVideo />
       </div>
 
       <Problem />
       <div className="page">
-        <HowSteps />
+        <Tour />
+        <SettledShelf markets={markets} lang={lang} />
         <WhyPm />
         <Faq />
         <section className="cta-band" data-reveal>
@@ -647,10 +678,15 @@ function DemoVideo() {
         <h2 id="demo-h">{t.demo.title}</h2>
         <p className="demo-sub">{t.demo.sub}</p>
       </header>
-      <div className="demo-frame" data-reveal>
-        <video controls preload="none" playsInline poster="./demo-poster.jpg" aria-label={t.demo.title}>
-          <source src="./demo.mp4" type="video/mp4" />
-        </video>
+      <div className="laptop" data-reveal>
+        <div className="laptop-lid">
+          <div className="demo-frame">
+            <video controls preload="none" playsInline poster="./demo-poster.jpg" aria-label={t.demo.title}>
+              <source src="./demo.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+        <div className="laptop-base" aria-hidden="true" />
       </div>
       <p className="muted small demo-note">{t.demo.note}</p>
     </section>
@@ -783,6 +819,9 @@ function Faq() {
     [t.faq.q3, t.faq.a3],
     [t.faq.q4, t.faq.a4],
     [t.faq.q5, t.faq.a5],
+    [t.faq.q6, t.faq.a6],
+    [t.faq.q7, t.faq.a7],
+    [t.faq.q8, t.faq.a8],
   ];
   return (
     <section className="faq" aria-labelledby="faq-h">

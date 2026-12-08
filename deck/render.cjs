@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const { chromium } = require("C:/Users/arche/node_modules/playwright");
 const { slides, C, W, H } = require("./slides.cjs");
+const { execFileSync } = require("child_process");
 
 const D = __dirname;
 const CHROME = "C:/Users/arche/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe";
@@ -94,6 +95,22 @@ function art(kind) {
         [130, 470, 810, 1150, 1490].map((x, i) => `<div class="node ${i === 0 ? "f" : ""}" style="left:${x + 11}px;top:521px"></div>` + p(x, 590, 310, 230)).join("");
     case "rows4":
       return [310, 470, 630, 790].map((y) => p(120, y, 1680, 130) + `<div style="position:absolute;left:120px;top:${y}px;width:5px;height:130px;background:#ffb547;border-radius:4px"></div>`).join("");
+    case "rows3":
+      return [300, 490, 680].map((y) => p(120, y, 1680, 150) + `<div style="position:absolute;left:120px;top:${y}px;width:5px;height:150px;background:#ffb547;border-radius:4px"></div>`).join("");
+    case "rows4narrow":
+      return [310, 470, 630, 790].map((y) => p(120, y, 1180, 130) + `<div style="position:absolute;left:120px;top:${y}px;width:5px;height:130px;background:#ffb547;border-radius:4px"></div>`).join("");
+    case "flow":
+      return [120, 705, 1290].map((x, i) => p(x, 300, 500, 300, i === 1 ? "top" : "")).join("") +
+        [640, 1225].map((x) => `<svg style="position:absolute;left:${x}px;top:420px" width="60" height="60" viewBox="0 0 60 60"><path d="M6 30h40M34 16l14 14-14 14" fill="none" stroke="#ffb547" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`).join("") +
+        `<div class="panel" style="left:120px;top:690px;width:820px;height:250px;border-left:5px solid #ff7a6b;border-radius:14px"></div>` +
+        `<div class="panel" style="left:960px;top:690px;width:840px;height:250px;border-left:5px solid #5fd896;border-radius:14px"></div>`;
+    case "arch": {
+      const box = (x, y, w, h, hl) => `<div class="panel" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${hl ? "border-color:#ffb547;box-shadow:0 0 0 1px #ffb547, 0 24px 60px rgba(2,6,14,.35);" : ""}"></div>`;
+      const arrow = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffb547" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="6" fill="#ffb547"/>`;
+      return box(120, 310, 360, 150) + box(610, 310, 400, 150) + box(1240, 270, 560, 130, true) + box(1240, 440, 560, 130) + box(1240, 610, 560, 130) +
+        box(120, 665, 360, 150) + box(610, 665, 400, 150) +
+        `<svg style="position:absolute;left:0;top:0" width="${W}" height="${H}">${arrow(480, 385, 606, 385)}${arrow(1010, 360, 1236, 335)}${arrow(1010, 395, 1236, 505)}${arrow(480, 740, 606, 740)}${arrow(1010, 740, 1236, 675)}${arrow(810, 665, 810, 464)}</svg>`;
+    }
     default:
       return "";
   }
@@ -114,12 +131,25 @@ function textDiv(t) {
   return `<p class="t" style="${style}">${t.t.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>`;
 }
 
+function photoLayer(ph) {
+  if (!ph) return "";
+  const src = "data:image/jpeg;base64," + fs.readFileSync(path.join(D, ph.src)).toString("base64");
+  const grad = ph.grad === "left"
+    ? "linear-gradient(90deg, rgba(8,14,26,.97) 0%, rgba(8,14,26,.93) 46%, rgba(8,14,26,.5) 70%, rgba(8,14,26,.18) 100%)"
+    : ph.grad === "right"
+      ? "linear-gradient(270deg, rgba(8,14,26,.97) 0%, rgba(8,14,26,.9) 40%, rgba(8,14,26,.5) 64%, rgba(8,14,26,.18) 100%)"
+      : `rgba(8,14,26,${ph.dim ?? 0.85})`;
+  return `<img src="${src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${ph.pos || "50% 50%"}">
+    <div style="position:absolute;inset:0;background:${grad}"></div>`;
+}
+
 function page(s, withText) {
-  const uri = (f) => "data:image/png;base64," + fs.readFileSync(path.join(D, f)).toString("base64");
+  const uri = (f) => `data:image/${f.endsWith(".jpg") ? "jpeg" : "png"};base64,` + fs.readFileSync(path.join(D, f)).toString("base64");
+  const pan = s.panel ? `<img src="${uri(`crops/${s.id}.jpg`)}" style="position:absolute;left:${s.panel.x}px;top:${s.panel.y}px;width:${s.panel.w}px;height:${s.panel.h}px">` : "";
   const imgs = (s.images || []).map((i) => `<img src="${uri(i.img)}" style="position:absolute;left:${i.x}px;top:${i.y}px;width:${i.w}px;${i.h ? `height:${i.h}px;` : ""}border-radius:${i.img.includes("lockup") ? 0 : 14}px;${i.img.includes("lockup") ? "" : "box-shadow:0 30px 80px rgba(0,0,0,.45);border:1px solid #22355a"}">`).join("");
   return `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>${base}</style></head><body><div class="s">
-    <div class="accent"></div><div class="mark">${LOGO}</div>${art(s.bg)}
-    ${withText ? imgs + s.texts.map(textDiv).join("") : ""}</div></body></html>`;
+    ${photoLayer(s.photo)}<div class="accent"></div><div class="mark">${LOGO}</div>${art(s.bg)}
+    ${withText ? pan + imgs + s.texts.map(textDiv).join("") : ""}</div></body></html>`;
 }
 
 (async () => {
@@ -135,13 +165,25 @@ function page(s, withText) {
   await pg.locator(".l").screenshot({ path: path.join(D, "assets", "lockup.png"), omitBackground: true });
 
   // explorer frame without the caption
-  const { execFileSync } = require("child_process");
   execFileSync("python", ["-c", `from PIL import Image; Image.open(r'${path.join(D, "assets", "explorer.png")}').crop((330,20,1590,830)).save(r'${path.join(D, "assets", "explorer-crop.png")}')`]);
 
+  // exact-box photo crops (2x for sharpness), placed as their own image elements
+  fs.mkdirSync(path.join(D, "crops"), { recursive: true });
+  for (const s of slides.filter((x) => x.panel)) {
+    const { src, w, h, pos } = s.panel;
+    const [px, py] = (pos || "50% 50%").split(" ").map((v) => parseFloat(v) / 100);
+    execFileSync("python", ["-c", `
+from PIL import Image
+im=Image.open(r'${path.join(D, src)}').convert('RGB'); W,H=${w * 2},${h * 2}
+s=max(W/im.width,H/im.height); im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS)
+x=round((im.width-W)*${px}); y=round((im.height-H)*${py}); im.crop((x,y,x+W,y+H)).save(r'${path.join(D, "crops", s.id + ".jpg")}',quality=88)`]);
+  }
+  for (const d of ["bg", "preview"]) for (const f of fs.readdirSync(path.join(D, d))) fs.unlinkSync(path.join(D, d, f));
   for (const s of slides) {
     await pg.setContent(page(s, false), { waitUntil: "networkidle" });
     await pg.waitForTimeout(400);
-    await pg.screenshot({ path: path.join(D, "bg", `${s.id}.png`) });
+    if (s.photo) await pg.screenshot({ path: path.join(D, "bg", `${s.id}.jpg`), type: "jpeg", quality: 90 });
+    else await pg.screenshot({ path: path.join(D, "bg", `${s.id}.png`) });
     await pg.setContent(page(s, true), { waitUntil: "networkidle" });
     await pg.waitForTimeout(500);
     await pg.screenshot({ path: path.join(D, "preview", `${s.id}.png`) });
@@ -152,7 +194,7 @@ from PIL import Image
 import glob
 fs=sorted(glob.glob(r'${path.join(D, "preview").replace(/\\/g, "/")}/[0-9]*.png'))
 ims=[Image.open(f).resize((640,360)) for f in fs]
-cols=3; rows=(len(ims)+cols-1)//cols
+cols=4; rows=(len(ims)+cols-1)//cols
 s=Image.new('RGB',(640*cols,360*rows),'black')
 for i,im in enumerate(ims): s.paste(im,((i%cols)*640,(i//cols)*360))
 s.save(r'${path.join(D, "preview", "sheet.png")}')

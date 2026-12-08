@@ -4,21 +4,26 @@ import { Buffer } from "buffer";
 import { StrictMode, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
-import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
-import "@solana/wallet-adapter-react-ui/styles.css";
+import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
+import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
+import { CoinbaseWalletAdapter } from "@solana/wallet-adapter-coinbase";
+import { TrustWalletAdapter } from "@solana/wallet-adapter-trust";
+import { LedgerWalletAdapter } from "@solana/wallet-adapter-ledger";
 import "./index.css";
 import App from "./App";
 import { RPC_URL } from "./config";
 
 function Root() {
-  // Phantom, Solflare, Backpack… register themselves through Wallet Standard.
-  const wallets = useMemo(() => [], []);
+  // Official adapters bring each wallet's real logo even when it is not installed (the picker links
+  // to the install page). Backpack, Jupiter, OKX and other Wallet Standard wallets appear on their own.
+  const wallets = useMemo(
+    () => [new PhantomWalletAdapter(), new SolflareWalletAdapter(), new CoinbaseWalletAdapter(), new TrustWalletAdapter(), new LedgerWalletAdapter()],
+    [],
+  );
   return (
     <ConnectionProvider endpoint={RPC_URL}>
       <WalletProvider wallets={wallets} autoConnect>
-        <WalletModalProvider>
-          <App />
-        </WalletModalProvider>
+        <App />
       </WalletProvider>
     </ConnectionProvider>
   );

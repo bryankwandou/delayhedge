@@ -19,7 +19,7 @@ from creative_mcp.canva_native import build  # noqa: E402
 D = Path(__file__).resolve().parent
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--pages", default="1-18")
+ap.add_argument("--pages", default="1-28")
 ap.add_argument("--design-url", default=None)
 ap.add_argument("--clear", action="store_true", help="wipe the open page first and build onto it")
 args = ap.parse_args()
@@ -33,7 +33,13 @@ slides = json.loads(spec_js)[a - 1 : b]
 
 pages = []
 for s in slides:
-    els = [{"type": "image", "path": str(D / "bg" / f"{s['id']}.png"), "x": 0, "y": 0, "w": 1920}]
+    bg = D / "bg" / f"{s['id']}.jpg"
+    if not bg.exists():
+        bg = D / "bg" / f"{s['id']}.png"
+    els = [{"type": "image", "path": str(bg), "x": 0, "y": 0, "w": 1920}]
+    if s.get("panel"):  # real photo as its own element, cropped to the exact box
+        pn = s["panel"]
+        els.append({"type": "image", "path": str(D / "crops" / f"{s['id']}.jpg"), "x": pn["x"], "y": pn["y"], "w": pn["w"]})
     for im in s.get("images", []):
         els.append({"type": "image", "path": str(D / im["img"]), "x": im["x"], "y": im["y"], "w": im["w"]})
     for t in s["texts"]:
@@ -41,7 +47,7 @@ for s in slides:
                     "x": t["x"], "y": t["y"], "w": t["w"], "bold": bool(t.get("b")), "align": t.get("a", "left")})
     pages.append({"elements": els})
 
-spec = {"title": "DelayHedge - Pitch Deck (Solana, Dec 2026)", "width": 1920, "height": 1080, "pages": pages,
+spec = {"title": "DelayHedge - Pitch Deck v2 (28 slides, Dec 2026)", "width": 1920, "height": 1080, "pages": pages,
         "reopen_every": 3, "page_shots": str(D / "canva-shots")}
 if args.design_url:
     spec["design_url"] = args.design_url
