@@ -11,7 +11,7 @@ import { TrustWalletAdapter } from "@solana/wallet-adapter-trust";
 import { LedgerWalletAdapter } from "@solana/wallet-adapter-ledger";
 import "./index.css";
 import App from "./App";
-import { RPC_URL } from "./config";
+import { RPC_URL, WS_URL } from "./config";
 
 function Root() {
   // Official adapters bring each wallet's real logo even when it is not installed (the picker links
@@ -21,7 +21,7 @@ function Root() {
     [],
   );
   return (
-    <ConnectionProvider endpoint={RPC_URL}>
+    <ConnectionProvider endpoint={RPC_URL} config={{ commitment: "confirmed", wsEndpoint: WS_URL }}>
       <WalletProvider wallets={wallets} autoConnect>
         <App />
       </WalletProvider>

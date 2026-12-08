@@ -10,9 +10,9 @@ import {
   type MarketAccount,
 } from "@pm-amm/sdk";
 import { decodeName, type FlightSpec } from "./flight";
-import { DUSDC_MINT, PM_AMM_PROGRAM_ID, RPC_URL } from "./config";
+import { DUSDC_MINT, PM_AMM_PROGRAM_ID, RPC_URL, WS_URL } from "./config";
 
-export const connection = new Connection(RPC_URL, "confirmed");
+export const connection = new Connection(RPC_URL, { commitment: "confirmed", wsEndpoint: WS_URL });
 export const readClient = PmAmmClient.readOnly(connection, PM_AMM_PROGRAM_ID, DUSDC_MINT);
 
 export function signingClient(provider: AnchorProvider): PmAmmClient {

@@ -144,7 +144,7 @@ export function HedgeBuilder({ markets, onOpen }: { markets: FlightMarket[]; onO
         <div className="builder-controls">
           <p className="label">{t.builder.flight}</p>
           <div className="builder-chips" role="radiogroup" aria-label={t.builder.flight}>
-            {open.slice(0, 8).map((x) => (
+            {open.filter((x, i, a) => a.findIndex((y) => y.spec.flight === x.spec.flight) === i).slice(0, 8).map((x) => (
               <button
                 key={x.pda.toBase58()}
                 type="button"
