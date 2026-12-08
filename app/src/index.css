@@ -735,3 +735,20 @@ input::placeholder, textarea::placeholder { color: var(--placeholder); }
 [data-theme="light"] .lm .leaflet-tooltip.lm-ap { color: #8a4b00; text-shadow: 0 1px 2px #fff; }
 .lm-plane span { display: block; font-size: 22px; line-height: 24px; color: #ffb547; text-shadow: 0 0 6px rgba(0,0,0,.7); }
 @media (max-width: 640px) { .lm { height: 340px; } }
+
+/* responsive: nothing may push the page sideways (hero globe, opening laptop lid) */
+html, body { overflow-x: clip; }
+/* departure board: the 8-column table needs ~1100px; below that each flight becomes a card */
+@media (max-width: 1180px) {
+  .fids thead { display: none; }
+  .fids, .fids tbody, .fids tr, .fids td { display: block; width: 100%; }
+  .fids tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; align-items: end; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .fids td { padding: 0; border: 0; white-space: normal; text-align: left; font-size: 14px; min-width: 0; }
+  .fids td[data-label]::before { content: attr(data-label); display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .fids td:last-child { grid-column: 1 / -1; }
+  .fids td:last-child .btn { width: 100%; }
+}
+@media (max-width: 640px) {
+  .fids tr { grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 14px 16px; }
+  .fids td { font-size: 13.5px; }
+}
